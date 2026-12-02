@@ -30,9 +30,9 @@ test.describe("Dashboard — tab navigation", () => {
     await expect(page.getByText("BUY", { exact: true }).first()).toBeVisible();
   });
 
-  test("Build tab has category filter dropdown", async ({ dashboard, page }) => {
+  test("Build tab has game type chips", async ({ dashboard, page }) => {
     await dashboard.switchTo("build");
-    await expect(page.getByRole("combobox").first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /games & puzzles/i })).toBeVisible();
   });
 
   test("Buy tab has search input", async ({ dashboard, page }) => {

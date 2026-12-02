@@ -11,13 +11,16 @@ test.describe("Marketplace — Buy tab", () => {
     await dashboard.switchTo("buy");
   });
 
-  test("renders category filter dropdown", async ({ page }) => {
-    await expect(page.getByRole("combobox").first()).toBeVisible();
+  test("renders game type chips", async ({ page }) => {
+    await expect(page.getByRole("button", { name: /games & puzzles/i })).toBeVisible();
+    await expect(page.getByRole("button", { name: /ww2 tactical/i })).toBeVisible();
+    const adventure = page.getByRole("button", { name: /adventure/i });
+    await expect(adventure).toBeVisible();
+    await expect(adventure).toBeDisabled();
   });
 
   test("renders sort dropdown", async ({ page }) => {
-    const selects = page.getByRole("combobox");
-    await expect(selects).toHaveCount(2); // category + sort
+    await expect(page.getByRole("combobox")).toHaveCount(1); // only sort now
   });
 
   test("renders search input", async ({ page }) => {
@@ -31,15 +34,14 @@ test.describe("Marketplace — Buy tab", () => {
     await expect(searchInput).toHaveValue("chess");
   });
 
-  test("changing category filter does not crash page", async ({ page }) => {
-    const categorySelect = page.getByRole("combobox").first();
-    await categorySelect.selectOption("tactical");
+  test("changing game type chip does not crash page", async ({ page }) => {
+    await page.getByRole("button", { name: /ww2 tactical/i }).click();
     await page.waitForTimeout(500); // debounce
     await expect(page).not.toHaveURL(/error/);
   });
 
   test("changing sort does not crash page", async ({ page }) => {
-    const sortSelect = page.getByRole("combobox").nth(1);
+    const sortSelect = page.getByRole("combobox");
     await sortSelect.selectOption("popular");
     await page.waitForTimeout(500);
     await expect(page).not.toHaveURL(/error/);

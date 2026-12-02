@@ -21,14 +21,13 @@ test.describe("Buy tab — extended", () => {
   test("BY-02 filtering by Game Engine type updates results without crashing", async ({
     page,
   }) => {
-    const categorySelect = page.getByRole("combobox").first();
-    await categorySelect.selectOption({ index: 1 }); // first non-default option
+    await page.getByRole("button", { name: /ww2 tactical/i }).click();
     await page.waitForTimeout(600);
     await expect(page).not.toHaveURL(/error/);
   });
 
   test("BY-03 sort by Newest then by Popular updates list order", async ({ page }) => {
-    const sortSelect = page.getByRole("combobox").nth(1);
+    const sortSelect = page.getByRole("combobox");
     await sortSelect.selectOption("newest");
     await page.waitForTimeout(500);
     await expect(page).not.toHaveURL(/error/);

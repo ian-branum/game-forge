@@ -66,8 +66,8 @@ test.describe("Build tab — game list", () => {
     await expect(page.getByText("BUILD", { exact: true }).first()).toBeVisible();
   });
 
-  test("BD-02 engine filter dropdown is present", async ({ page }) => {
-    await expect(page.getByRole("combobox").first()).toBeVisible();
+  test("BD-02 game type chips are present", async ({ page }) => {
+    await expect(page.getByRole("button", { name: /games & puzzles/i })).toBeVisible();
   });
 
   test("BD-03 Active / Archived toggle works", async ({ page }) => {

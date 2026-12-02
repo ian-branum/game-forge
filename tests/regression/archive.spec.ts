@@ -58,9 +58,7 @@ async function openFirstGame(
 test.describe("Archive view — structure", () => {
   test("AR-01 filter by Game Engine shows only matching games", async ({ page }) => {
     await gotoArchiveView(page);
-    const categorySelect = page.getByRole("combobox").first();
-    await expect(categorySelect).toBeVisible();
-    await categorySelect.selectOption({ index: 1 });
+    await page.getByRole("button", { name: /ww2 tactical/i }).click();
     await page.waitForTimeout(500);
     await expect(page).not.toHaveURL(/error/);
   });

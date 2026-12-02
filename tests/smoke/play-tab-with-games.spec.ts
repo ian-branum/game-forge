@@ -21,9 +21,8 @@ test.describe("Play tab — with games", () => {
     await expect(playLinks.first()).toBeVisible({ timeout: 8_000 });
   });
 
-  test("PL-05 engine filter dropdown is present on Play tab", async ({ page }) => {
-    const filter = page.getByRole("combobox").first();
-    await expect(filter).toBeVisible();
+  test("PL-05 game type chips are present on Play tab", async ({ page }) => {
+    await expect(page.getByRole("button", { name: /ww2 tactical/i })).toBeVisible();
   });
 
   test("PL-08 Play tab does not enforce a play limit", async ({ page }) => {

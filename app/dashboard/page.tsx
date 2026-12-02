@@ -93,6 +93,50 @@ const inputStyle: React.CSSProperties = {
 const PILL_ACTIVE = { background: "#4488ff22", border: "1px solid #4488ff66", color: "#4488ff" };
 const PILL_INACTIVE = { background: "transparent", border: "1px solid #1e2a4a", color: "#6b7280" };
 
+// The three (eventual) game types, in display order. Adventure is not yet
+// forgeable, so its chip renders disabled. The selector is shared by all three
+// dashboard tabs so the game types read consistently everywhere.
+const GAME_TYPE_FILTERS = [
+  { id: "sandbox", label: "Games & Puzzles", emoji: "🎮", color: "#4488ff", disabled: false },
+  { id: "tactical", label: "WW2 Tactical", emoji: "⚔️", color: "#f97316", disabled: false },
+  { id: "narrative", label: "Adventure", emoji: "📖", color: "#a855f7", disabled: true },
+] as const;
+
+function GameTypeChips({ value, onChange }: { value: string; onChange: (id: string) => void }) {
+  return (
+    <div className="flex items-center gap-2 flex-shrink-0">
+      {GAME_TYPE_FILTERS.map(c => {
+        if (c.disabled) {
+          return (
+            <button
+              key={c.id}
+              type="button"
+              disabled
+              title="Coming soon"
+              className="font-orbitron text-xs tracking-widest px-4 py-2 rounded-full transition opacity-40 cursor-not-allowed"
+              style={PILL_INACTIVE}>
+              {c.emoji} {c.label}
+            </button>
+          );
+        }
+        const active = value === c.id;
+        return (
+          <button
+            key={c.id}
+            type="button"
+            onClick={() => onChange(c.id)}
+            className="font-orbitron text-xs tracking-widest px-4 py-2 rounded-full transition"
+            style={active
+              ? { background: `${c.color}22`, border: `1px solid ${c.color}66`, color: c.color }
+              : PILL_INACTIVE}>
+            {c.emoji} {c.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 const ADVENTURE_SUBTYPES = [
   { id: "fixed", label: "Fixed Story" },
   { id: "infinite", label: "Infinite Replay" },
@@ -1088,18 +1132,18 @@ function DashboardInner() {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<Tab>("play");
   const [archivedView, setArchivedView] = useState(false);
-  const [filterCategory, setFilterCategory] = useState<string>("all");
+  const [filterCategory, setFilterCategory] = useState<string>("sandbox");
   const [modalScenario, setModalScenario] = useState<ScenarioSummary | null>(null);
 
   // Play tab state
   const [playScenarios, setPlayScenarios] = useState<PlayScenario[]>([]);
   const [playLoading, setPlayLoading] = useState(false);
-  const [playCategory, setPlayCategory] = useState<string>("all");
+  const [playCategory, setPlayCategory] = useState<string>("sandbox");
 
   // Buy tab state
   const [market, setMarket] = useState<MarketplaceScenario[]>([]);
   const [marketLoading, setMarketLoading] = useState(false);
-  const [marketCategory, setMarketCategory] = useState<string>("all");
+  const [marketCategory, setMarketCategory] = useState<string>("sandbox");
   const [marketSort, setMarketSort] = useState<"newest" | "popular">("newest");
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
@@ -1135,7 +1179,7 @@ function DashboardInner() {
     setLoading(true);
     const params = new URLSearchParams();
     if (archivedView) params.set("archived", "true");
-    if (filterCategory !== "all") params.set("category", filterCategory);
+    params.set("category", filterCategory);
     fetch(`/api/scenarios?${params}`)
       .then(r => r.json())
       .then(data => {
@@ -1153,7 +1197,7 @@ function DashboardInner() {
     if (status !== "authenticated" || activeTab !== "play") return;
     setPlayLoading(true);
     const params = new URLSearchParams({ mode: "play" });
-    if (playCategory !== "all") params.set("category", playCategory);
+    params.set("category", playCategory);
     fetch(`/api/scenarios?${params}`)
       .then(r => r.json())
       .then(data => {
@@ -1170,7 +1214,7 @@ function DashboardInner() {
     if (status !== "authenticated" || activeTab !== "buy") return;
     setMarketLoading(true);
     const params = new URLSearchParams();
-    if (marketCategory !== "all") params.set("category", marketCategory);
+    params.set("category", marketCategory);
     params.set("sort", marketSort);
     if (search.trim()) params.set("q", search.trim());
     if (creatorFilter.trim()) params.set("creator", creatorFilter.trim());
@@ -1296,16 +1340,9 @@ function DashboardInner() {
             BUILD
           </span>
 
-          <select
-            value={filterCategory}
-            onChange={e => setFilterCategory(e.target.value)}
-            className="font-orbitron text-xs tracking-widest rounded-lg px-3 py-2 cursor-pointer flex-shrink-0"
-            style={{ background: "#0a1128", border: "1px solid #1e2a4a", color: "#9ca3af", outline: "none" }}>
-            <option value="all">ALL TYPES</option>
-            <option value="sandbox">🎮 Games &amp; Puzzles</option>
-            <option value="tactical">⚔️ WW2 Tactical</option>
-            <option value="narrative">📖 Adventure</option>
-          </select>
+          <GameTypeChips value={filterCategory} onChange={setFilterCategory} />
+
+          <div className="h-6 w-px flex-shrink-0" style={{ background: "#1e2a4a" }} />
 
           <div className="flex items-center gap-2 flex-shrink-0">
             <button
@@ -1346,16 +1383,7 @@ function DashboardInner() {
             PLAY
           </span>
 
-          <select
-            value={playCategory}
-            onChange={e => setPlayCategory(e.target.value)}
-            className="font-orbitron text-xs tracking-widest rounded-lg px-3 py-2 cursor-pointer flex-shrink-0"
-            style={{ background: "#0a1128", border: "1px solid #1e2a4a", color: "#9ca3af", outline: "none" }}>
-            <option value="all">ALL TYPES</option>
-            <option value="sandbox">🎮 Games &amp; Puzzles</option>
-            <option value="tactical">⚔️ WW2 Tactical</option>
-            <option value="narrative">📖 Adventure</option>
-          </select>
+          <GameTypeChips value={playCategory} onChange={setPlayCategory} />
         </div>
       )}
 
@@ -1368,16 +1396,7 @@ function DashboardInner() {
             BUY
           </span>
 
-          <select
-            value={marketCategory}
-            onChange={e => setMarketCategory(e.target.value)}
-            className="font-orbitron text-xs tracking-widest rounded-lg px-3 py-2 cursor-pointer flex-shrink-0"
-            style={{ background: "#0a1128", border: "1px solid #1e2a4a", color: "#9ca3af", outline: "none" }}>
-            <option value="all">ALL TYPES</option>
-            <option value="sandbox">🎮 Games &amp; Puzzles</option>
-            <option value="tactical">⚔️ WW2 Tactical</option>
-            <option value="narrative">📖 Adventure</option>
-          </select>
+          <GameTypeChips value={marketCategory} onChange={setMarketCategory} />
 
           <select
             value={marketSort}
