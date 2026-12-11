@@ -201,9 +201,6 @@ function ModifyModal({
     modifySuccessTimer.current = setTimeout(() => setModifySuccess(false), 3000);
   };
 
-  const [copiedId, setCopiedId] = useState(false);
-  const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
   // Publish / marketplace settings
   const [pubPublic, setPubPublic] = useState(scenario.isPublic);
   const [pubClonable, setPubClonable] = useState(scenario.isClonable ?? false);
@@ -283,14 +280,6 @@ function ModifyModal({
     } finally {
       setDeepArchiving(false);
     }
-  };
-
-  const handleShare = () => {
-    const url = `${window.location.origin}/play/${scenario.id}`;
-    navigator.clipboard?.writeText(url).catch(() => {});
-    setCopiedId(true);
-    if (copiedTimer.current) clearTimeout(copiedTimer.current);
-    copiedTimer.current = setTimeout(() => setCopiedId(false), 2000);
   };
 
   // Code Modify: existing code + new instruction
@@ -483,7 +472,7 @@ function ModifyModal({
         className="w-full max-w-2xl flex flex-col rounded-2xl overflow-hidden"
         style={{ maxHeight: "78vh", background: "#070d20", border: `1px solid ${meta.color}44`, boxShadow: `0 0 60px ${meta.color}22` }}>
 
-        {/* ── Header: type badge, title, description, share, close ── */}
+        {/* ── Header: type badge, title, description, close ── */}
         <div className="px-6 pt-5 pb-4 border-b flex-shrink-0"
           style={{ borderColor: "#1e2a4a", background: "#060b1a" }}>
 
@@ -503,19 +492,6 @@ function ModifyModal({
               </span>
             </div>
             <div className="flex items-center gap-2 flex-shrink-0">
-              <div className="relative">
-                <button onClick={handleShare}
-                  className="font-orbitron text-xs tracking-widest px-3 py-1.5 rounded-lg transition hover:opacity-80"
-                  style={{ background: "#4488ff11", border: "1px solid #4488ff33", color: "#9ca3af" }}>
-                  SHARE
-                </button>
-                {copiedId && (
-                  <div className="absolute right-0 top-full mt-1 px-2 py-1 rounded font-orbitron text-[10px] tracking-widest whitespace-nowrap z-30"
-                    style={{ background: "#0a1128", border: "1px solid #22c55e44", color: "#22c55e" }}>
-                    Copied!
-                  </div>
-                )}
-              </div>
               <button onClick={e => { e.stopPropagation(); onClose(); }}
                 className="ml-1 text-gray-500 hover:text-white transition text-xl leading-none"
                 style={{ fontFamily: "sans-serif" }}>
